@@ -8,13 +8,13 @@ namespace Chromophobia.Lantern
 {
     /// <summary>
     /// Lanterna do Emitê: cone Light2D girado pelo AimPivot do jogador.
-    /// Clique esquerdo liga/desliga; segurar o direito = facho concentrado.
-    /// Gasta energia; pisca com pouca energia; apaga quando acaba.
+    /// Clique esquerdo liga/desliga; segurar o direito = facho concentrado; 1-3 / roda = cor (se desbloqueada).
+    /// Uma única energia alimenta a luz e a tinta. Pisca com pouca energia; apaga quando acaba.
     /// O cone aponta para o +Y local (convenção do Light2D).
     /// </summary>
-    public class LanternController : MonoBehaviour
+    public class LanternController : MonoBehaviour, ILightSource
     {
-        /// <summary>Lanternas ativas (inimigos e zonas de tinta consultam).</summary>
+        /// <summary>Lanternas ativas (inimigos consultam).</summary>
         public static readonly List<LanternController> Active = new List<LanternController>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -23,6 +23,8 @@ namespace Chromophobia.Lantern
         [SerializeField] private LanternSettings settings;
         [SerializeField] private InputReader input;
         [SerializeField] private Light2D beam;
+        [Tooltip("Filtros em ordem de seleção (0 = Branca).")]
+        [SerializeField] private LanternColorDefinition[] colors;
 
         public bool IsOn { get; private set; }
         public float Energy { get; private set; }
@@ -34,15 +36,23 @@ namespace Chromophobia.Lantern
         /// <summary>Multiplicador temporário do raio (velas).</summary>
         public float RadiusMultiplier { get; set; } = 1f;
         public BeamProfile Current { get; private set; }
-        public Color LightColor { get; set; }
         public LanternSettings Settings => settings;
+        public LanternColorDefinition CurrentColorDef =>
+            colors != null && colors.Length > 0 ? colors[Mathf.Clamp(colorIndex, 0, colors.Length - 1)] : null;
 
         public Vector2 Origin => transform.position;
         public Vector2 Direction => transform.up;
 
+        // ILightSource
+        public PaintColor Color => IsOn && CurrentColorDef != null ? CurrentColorDef.paintColor : PaintColor.White;
+        public bool CanPaint => IsOn && Color != PaintColor.White && !IsEmpty;
+        public void ConsumePaint(float amount) => Spend(amount);
+
         public event Action<float> EnergyChanged;
+        public event Action<LanternColorDefinition> ColorChanged;
 
         private float power; // 0 apagada, 1 acesa (fade)
+        private int colorIndex;
 
         private void Awake()
         {
@@ -50,7 +60,6 @@ namespace Chromophobia.Lantern
             IsOn = Energy > 0f;
             power = IsOn ? 1f : 0f;
             Current = settings.wide;
-            LightColor = settings.whiteLight;
             beam.lightType = Light2D.LightType.Point;
             beam.shadowsEnabled = settings.castShadows;
             beam.shadowIntensity = settings.shadowIntensity;
@@ -60,26 +69,33 @@ namespace Chromophobia.Lantern
         private void OnEnable()
         {
             Active.Add(this);
+            LightSources.Register(this);
             if (input == null) return;
             input.Enable();
             input.ToggleLanternPressed += TogglePower;
+            input.SelectColorPressed += OnSelectColor;
+            input.CycleColorPressed += CycleColor;
         }
 
         private void OnDisable()
         {
             Active.Remove(this);
+            LightSources.Unregister(this);
             if (input == null) return;
             input.ToggleLanternPressed -= TogglePower;
+            input.SelectColorPressed -= OnSelectColor;
+            input.CycleColorPressed -= CycleColor;
             input.Disable();
         }
+
+        private bool Playing => GameManager.Instance == null || GameManager.Instance.IsPlaying;
 
         private void Update()
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
-            bool wantFocus = IsOn && input != null && input.FocusHeld &&
-                             (GameManager.Instance == null || GameManager.Instance.IsPlaying);
+            bool wantFocus = IsOn && input != null && input.FocusHeld && Playing;
             float k = 1f - Mathf.Exp(-settings.transitionSpeed * dt);
             FocusBlend = Mathf.Lerp(FocusBlend, wantFocus ? 1f : 0f, k);
             power = Mathf.Lerp(power, IsOn ? 1f : 0f, k);
@@ -93,9 +109,11 @@ namespace Chromophobia.Lantern
             Apply(power * Flicker());
         }
 
+        // --- Liga/desliga e cores ------------------------------------------------------
+
         public void TogglePower()
         {
-            if (Time.timeScale <= 0f) return;
+            if (Time.timeScale <= 0f || !Playing) return;
             SetPower(!IsOn);
         }
 
@@ -105,7 +123,40 @@ namespace Chromophobia.Lantern
             IsOn = on;
         }
 
-        /// <summary>Gasta energia (também usada pela tinta). Retorna falso se não havia energia.</summary>
+        public bool SelectColor(PaintColor color)
+        {
+            if (colors == null) return false;
+            for (int i = 0; i < colors.Length; i++)
+                if (colors[i] != null && colors[i].paintColor == color) return SelectIndex(i);
+            return false;
+        }
+
+        public bool SelectIndex(int index)
+        {
+            if (colors == null || index < 0 || index >= colors.Length || colors[index] == null) return false;
+            if (!GameProgress.IsUnlocked(colors[index].paintColor)) return false;
+            colorIndex = index;
+            ColorChanged?.Invoke(colors[index]);
+            return true;
+        }
+
+        public void CycleColor(int dir)
+        {
+            if (colors == null || colors.Length == 0 || Time.timeScale <= 0f) return;
+            for (int step = 1; step <= colors.Length; step++)
+                if (SelectIndex(((colorIndex + dir * step) % colors.Length + colors.Length) % colors.Length)) return;
+        }
+
+        private void OnSelectColor(int index)
+        {
+            if (Time.timeScale <= 0f) return;
+            if (!SelectIndex(index) && colors != null && index < colors.Length && colors[index] != null)
+                GameEvents.ShowMessage($"Lanterna {colors[index].displayName} ainda não encontrada.");
+        }
+
+        // --- Energia -------------------------------------------------------------------
+
+        /// <summary>Gasta energia (luz e tinta). Retorna falso se não havia energia.</summary>
         public bool Spend(float amount)
         {
             if (Energy <= 0f) return false;
@@ -121,6 +172,8 @@ namespace Chromophobia.Lantern
             Energy = Mathf.Clamp(Energy + amount, 0f, settings.maxEnergy);
             EnergyChanged?.Invoke(EnergyNormalized);
         }
+
+        // --- Consultas -----------------------------------------------------------------
 
         /// <summary>O ponto está dentro do cone (raio + ângulo + sem parede no meio)? Força 0..1.</summary>
         public bool IsPointLit(Vector2 point, out float strength)
@@ -158,7 +211,7 @@ namespace Chromophobia.Lantern
             beam.pointLightOuterAngle = p.outerAngle;
             beam.pointLightInnerAngle = Mathf.Min(p.innerAngle, p.outerAngle);
             beam.falloffIntensity = p.falloff;
-            beam.color = LightColor;
+            beam.color = CurrentColorDef != null ? CurrentColorDef.lightColor : settings.whiteLight;
             beam.intensity = p.intensity * brightness;
             beam.enabled = brightness > 0.01f;
         }

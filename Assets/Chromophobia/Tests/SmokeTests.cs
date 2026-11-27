@@ -21,5 +21,6 @@ namespace Chromophobia.Tests
         }
 
         [UnityTest] public IEnumerator Etapa1_Runs() => Run("Test_Etapa1", 2f);
+        [UnityTest] public IEnumerator Etapa2_Runs() => Run("Test_Etapa2", 2f);
     }
 }

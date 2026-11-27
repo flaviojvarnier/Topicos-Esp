@@ -284,7 +284,7 @@ MonoBehaviour:
   m_NormalMapDistance: 3
   m_NormalMapQuality: 2
   m_UseNormalMap: 0
-  m_ShadowsEnabled: 1
+  m_ShadowsEnabled: 0
   m_ShadowIntensity: 0.75
   m_ShadowSoftness: 0.3
   m_ShadowSoftnessFalloffIntensity: 0.5
@@ -295,7 +295,7 @@ MonoBehaviour:
     m_Extent: {x: 0, y: 0, z: 0}
   m_PointLightInnerAngle: 360
   m_PointLightOuterAngle: 360
-  m_PointLightInnerRadius: 0.2
+  m_PointLightInnerRadius: 0.1
   m_PointLightOuterRadius: 1.8
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
@@ -531,3 +531,7 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: 3e4ae0c7dc2bcb04e932f449cf322a4d, type: 2}
   input: {fileID: 11400000, guid: 6ea377b9dd27eff46a521dd7493684b5, type: 2}
   beam: {fileID: 2573564248222071821}
+  colors:
+  - {fileID: 11400000, guid: 6c3ada2f8438d06449027a50da24824c, type: 2}
+  - {fileID: 11400000, guid: 68a0779f0e2d5714197d6d63920abb8b, type: 2}
+  - {fileID: 11400000, guid: c9e77f408c0d71844b4d4699f08f7a75, type: 2}

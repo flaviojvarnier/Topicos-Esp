@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Chromophobia/Scenes/Test_Etapa1.unity
     guid: a489405bb7d899a42bda0bbf723e2a2e
+  - enabled: 1
+    path: Assets/Chromophobia/Scenes/Test_Etapa2.unity
+    guid: c8e5fcad53eef574e8e6981755f6cc75
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

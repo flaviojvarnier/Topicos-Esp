@@ -54,6 +54,10 @@ namespace Chromophobia.EditorTools
             }
             tags.ApplyModifiedPropertiesWithoutUndo();
             sb.AppendLine("• Layers: " + string.Join(", ", Layers) + " ✔");
+
+            Shader shader = Shader.Find(Kit.DesaturateShader);
+            bool shaderOk = shader != null && !ShaderUtil.ShaderHasError(shader);
+            sb.AppendLine(shaderOk ? "• Shader de cor ✔" : "• Shader de cor ✖");
             return sb.ToString();
         }
     }
