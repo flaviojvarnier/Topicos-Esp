@@ -12,8 +12,10 @@ namespace Chromophobia.Player
     {
         [SerializeField] private InputReader input;
         [SerializeField] private MovementSettings settings;
-        [Tooltip("Corpo que encolhe ao agachar.")]
+        [Tooltip("Sprite do corpo (pivô nos pés): vira para o lado da mira, balança ao andar, encolhe ao agachar.")]
         [SerializeField] private Transform bodyVisual;
+        [SerializeField] private float bobHeight = 0.05f;
+        [SerializeField] private float bobSpeed = 14f;
         [Tooltip("Pivô girado para a mira (segura o 'nariz' e a lanterna).")]
         [SerializeField] private Transform aimPivot;
 
@@ -28,6 +30,9 @@ namespace Chromophobia.Player
         private Camera cam;
         private Vector2 desiredVelocity;
         private Vector3 bodyBaseScale = Vector3.one;
+        private Vector3 bodyBasePos;
+        private SpriteRenderer bodyRenderer;
+        private float bobPhase;
 
         private bool CanAct => InputEnabled && (GameManager.Instance == null || GameManager.Instance.IsPlaying);
 
@@ -37,7 +42,12 @@ namespace Chromophobia.Player
             body.gravityScale = 0f;
             body.freezeRotation = true;
             cam = Camera.main;
-            if (bodyVisual != null) bodyBaseScale = bodyVisual.localScale;
+            if (bodyVisual != null)
+            {
+                bodyBaseScale = bodyVisual.localScale;
+                bodyBasePos = bodyVisual.localPosition;
+                bodyRenderer = bodyVisual.GetComponent<SpriteRenderer>();
+            }
         }
 
         private void OnEnable() { if (input != null) input.Enable(); }
@@ -77,10 +87,23 @@ namespace Chromophobia.Player
         {
             if (aimPivot != null)
                 aimPivot.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(AimDirection.y, AimDirection.x) * Mathf.Rad2Deg);
-            if (bodyVisual != null)
+            if (bodyVisual == null) return;
+
+            // Agachar = cabeça baixa: achata na vertical (o pivô fica nos pés).
+            Vector3 target = bodyBaseScale;
+            if (IsCrouching) target = new Vector3(bodyBaseScale.x * 1.05f, bodyBaseScale.y * settings.crouchVisualScale, bodyBaseScale.z);
+            bodyVisual.localScale = Vector3.Lerp(bodyVisual.localScale, target, 15f * Time.deltaTime);
+
+            // Balanço ao andar.
+            bool moving = desiredVelocity.sqrMagnitude > 0.01f;
+            bobPhase = moving ? bobPhase + Time.deltaTime * bobSpeed * (IsRunning ? 1.4f : 1f) : 0f;
+            bodyVisual.localPosition = bodyBasePos + Vector3.up * (Mathf.Abs(Mathf.Sin(bobPhase)) * bobHeight);
+
+            // Vira para o lado da mira (com folga para não piscar na vertical).
+            if (bodyRenderer != null)
             {
-                Vector3 target = IsCrouching ? bodyBaseScale * settings.crouchVisualScale : bodyBaseScale;
-                bodyVisual.localScale = Vector3.Lerp(bodyVisual.localScale, target, 15f * Time.deltaTime);
+                if (AimDirection.x < -0.1f) bodyRenderer.flipX = true;
+                else if (AimDirection.x > 0.1f) bodyRenderer.flipX = false;
             }
         }
 

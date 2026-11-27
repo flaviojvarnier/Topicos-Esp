@@ -47,6 +47,11 @@ namespace Chromophobia.EditorTools
             CreateCamera(player.transform);
             BuildRoom();
 
+            CharacterArt art = CharacterSprites.GetArt();
+            var gallery = new GameObject("Showcase").transform;
+            Showcase(gallery, "PlagueDoctor_Showcase", art.plagueDoctor, new Vector2(-5f, -4f), art.characterHeight);
+            Showcase(gallery, "RealPerson_Showcase", art.realPerson, new Vector2(-3.5f, -4f), art.characterHeight);
+
             EditorUtils.EnsureFolder(EditorUtils.Scenes);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuild(ScenePath);
@@ -76,10 +81,13 @@ namespace Chromophobia.EditorTools
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             root.AddComponent<CircleCollider2D>().radius = 0.35f;
 
-            GameObject body = Block(root.transform, "Body", Vector2.zero, Vector2.one * 0.8f, new Color(0.85f, 0.78f, 0.68f), 10, PlaceholderSprites.Circle);
+            // Corpo: sprite do Emitê com os pés na base do colisor.
+            CharacterArt art = CharacterSprites.GetArt();
+            GameObject body = CharacterBody(root.transform, art.emite, art.characterHeight, 10);
             var pivot = new GameObject("AimPivot").transform;
             pivot.SetParent(root.transform, false);
-            Block(pivot, "Nose", new Vector2(0.45f, 0f), new Vector2(0.3f, 0.12f), Color.white, 11, PlaceholderSprites.Square);
+            pivot.localPosition = new Vector3(0f, 0.35f, 0f); // altura da mão
+            Block(pivot, "LanternBody", new Vector2(0.38f, 0f), new Vector2(0.22f, 0.14f), new Color(0.75f, 0.7f, 0.55f), 11, PlaceholderSprites.Square);
 
             // Lanterna: o cone do Light2D aponta para +Y, então gira -90° para alinhar com o +X do pivô.
             var lanternGo = new GameObject("Lantern");
@@ -115,6 +123,28 @@ namespace Chromophobia.EditorTools
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
             Object.DestroyImmediate(root);
             return (prefab, input);
+        }
+
+        /// <summary>Filho "Body" com o sprite do personagem, pés na base do colisor (raio 0.35).</summary>
+        public static GameObject CharacterBody(Transform parent, Sprite sprite, float height, int order)
+        {
+            var go = new GameObject("Body");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, -0.35f, 0f);
+            go.transform.localScale = Vector3.one * CharacterSprites.ScaleFor(sprite, height);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+            return go;
+        }
+
+        /// <summary>Personagem parado só para ver a arte (Doutor e pessoa real, antes da Etapa 3).</summary>
+        private static void Showcase(Transform parent, string name, Sprite sprite, Vector2 pos, float height)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            CharacterBody(go.transform, sprite, height, 9);
         }
 
         public static Camera CreateCamera(Transform target)
