@@ -61,7 +61,7 @@ namespace Chromophobia.EditorTools
         // --- Cena base -----------------------------------------------------------------------
 
         /// <summary>Cena nova com GameManager, luz global, jogador e câmera.</summary>
-        public static (Scene scene, GameObject player) BaseScene(Vector2 playerPos, float ambient, Color ambientColor)
+        public static (Scene scene, GameObject player) BaseScene(Vector2 playerPos, float ambient, Color ambientColor, string title = "")
         {
             var (prefab, input) = PlayerBuilder.Build();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -75,7 +75,10 @@ namespace Chromophobia.EditorTools
             var player = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             player.transform.position = playerPos;
             CreateCamera(player.transform);
-            SceneHooks.OnBaseScene?.Invoke(scene, input);
+
+            var hud = (GameObject)PrefabUtility.InstantiatePrefab(UIBuilder.BuildHud(), scene);
+            EditorUtils.SetValue(hud.GetComponent<Chromophobia.UI.HUD>(), "levelTitle", title);
+            UIBuilder.EventSystem();
             return (scene, player);
         }
 
@@ -214,11 +217,5 @@ namespace Chromophobia.EditorTools
             for (int i = 0; i < pillars.Length; i++) Wall(room, $"Pillar_{i}", pillars[i], new Vector2(1.5f, 1.5f), null, m);
             return room;
         }
-    }
-
-    /// <summary>Ganchos para etapas posteriores acrescentarem coisas a toda cena base (ex.: HUD).</summary>
-    public static class SceneHooks
-    {
-        public static System.Action<Scene, InputReader> OnBaseScene;
     }
 }

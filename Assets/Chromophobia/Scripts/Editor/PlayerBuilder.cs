@@ -1,4 +1,5 @@
 using Chromophobia.Core;
+using Chromophobia.Items;
 using Chromophobia.Lantern;
 using Chromophobia.Player;
 using UnityEditor;
@@ -76,7 +77,11 @@ namespace Chromophobia.EditorTools
             EditorUtils.Set(controller, "aimPivot", pivot);
             root.AddComponent<PlayerAnxiety>();
             root.AddComponent<PlayerRespawn>();
-            root.AddComponent<DebugOverlay>();
+            Light2D candleLight = Kit.Glow(root.transform, new Color(1f, 0.75f, 0.45f), 4f, 0.8f);
+            candleLight.name = "CandleLight";
+            candleLight.shadowsEnabled = true;
+            EditorUtils.Set(root.AddComponent<CandleEffect>(), "candleLight", candleLight);
+            EditorUtils.SetValue(root.AddComponent<DebugOverlay>(), "show", false);
 
             Extend?.Invoke(root, input);
 

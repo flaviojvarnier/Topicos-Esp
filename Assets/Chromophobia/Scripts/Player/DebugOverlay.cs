@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace Chromophobia.Player
 {
-    /// <summary>Leitura provisória (F1 liga/desliga) até o HUD da Etapa 4.</summary>
+    /// <summary>Leitura de debug (F1 liga/desliga).</summary>
     public class DebugOverlay : MonoBehaviour
     {
         [SerializeField] private bool show = true;
