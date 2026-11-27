@@ -25,6 +25,7 @@ namespace Chromophobia.EditorTools
             Stage2Builder.Build();
             Stage3Builder.Build();
             Stage4Builder.Build();
+            Level1Builder.Build();
         }
     }
 }
