@@ -58,7 +58,7 @@ namespace Chromophobia.EditorTools
         }
 
         /// <summary>Balão de fala em canvas de mundo acima da cabeça.</summary>
-        private static (GameObject, Text) Bubble(Transform parent)
+        public static (GameObject, Text) Bubble(Transform parent, string initial = "Você está bem?")
         {
             var go = new GameObject("Bubble", typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -86,7 +86,7 @@ namespace Chromophobia.EditorTools
             text.fontSize = 26;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = new Color(0.15f, 0.12f, 0.1f);
-            text.text = "Você está bem?";
+            text.text = initial;
             go.SetActive(false);
             return (go, text);
         }

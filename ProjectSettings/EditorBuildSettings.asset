@@ -23,6 +23,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Chromophobia/Scenes/Fase1_Rua.unity
     guid: 4ee590179dc5ba14d8c7ee6dbbf3f90d
+  - enabled: 1
+    path: Assets/Chromophobia/Scenes/Fase2_Apartamento.unity
+    guid: f1606089a6816f94c8bff1995fa73996
+  - enabled: 1
+    path: Assets/Chromophobia/Scenes/Fim.unity
+    guid: 49dd6879c1c5fc8418d3c8be26cb0e4f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

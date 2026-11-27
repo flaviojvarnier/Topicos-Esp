@@ -1,4 +1,5 @@
 using Chromophobia.Core;
+using Chromophobia.Paint;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -12,16 +13,13 @@ namespace Chromophobia.EditorTools
     ///   A. Casa do Emitê, primeiro Doutor (aprender a desviar o olhar / abaixar a cabeça), vela, Fragmento 1.
     ///   B. Lanterna Amarela no meio da rua e a floricultura (zona amarela).
     ///   C. Buraco de obra com ponte escondida (amarelo), Fragmento 2.
-    ///   D. Lanterna Azul e banca azul (zona azul), Doutor que a luz azul desacelera.  [Etapa 6]
-    ///   E. Porta verde: projetor amarelo + facho azul na gema. Fragmento 3 e saída. [Etapa 6]
+    ///   D. Lanterna Azul e banca azul (zona azul), Doutor que a luz azul desacelera.
+    ///   E. Porta verde: projetor amarelo + facho azul na gema. Fragmento 3 e saída.
     /// </summary>
     public static class Level1Builder
     {
         public const string ScenePath = EditorUtils.Scenes + "/" + GameFlow.Level1 + ".unity";
         public static readonly Rect Area = Rect.MinMaxRect(-1f, -8f, 71f, 8f);
-
-        /// <summary>Etapa 6 acrescenta as seções D e E por aqui.</summary>
-        public static System.Action<Transform, Transform, Transform> ExtraSections;
 
         [MenuItem("Tools/Chromophobia/Fases/Fase 1 - Rua")]
         public static void FromMenu()
@@ -78,9 +76,31 @@ namespace Chromophobia.EditorTools
             Stage2Builder.PitWithBridge(level, 38f, new Vector2(2f, 16f), 0f, 2f);
             ItemBuilder.Fragment(items, "F2", "Uma carta", "\"Filho, seus desenhos fazem falta na geladeira.\" — Mãe", new Vector2(35f, -6.5f));
 
-            ExtraSections?.Invoke(props, gameplay, items);
-            if (ExtraSections == null)
-                LevelKit.Exit(level, new Vector2(70.3f, 0f), new Vector2(1.2f, 10f), GameFlow.Level2);
+            // --- D: Lanterna Azul e banca de jornal ------------------------------------------------
+            EnemyBuilder.CheckpointLamp(gameplay, "Checkpoint_Blue", new Vector2(41f, 3.5f), false);
+            Stage2Builder.LanternPickup(items, PaintColor.Blue, new Vector2(42.5f, -3.5f),
+                "Lanterna Azul! Pinta o que é azul e deixa os \"monstros\" lentos. (tecla 3 / roda do mouse)");
+            var stand = Child(props, "Newsstand");
+            Kit.Prop(stand, "Awning", new Vector2(49f, -2.4f), new Vector2(6f, 0.5f), new Color(0.2f, 0.35f, 0.85f), order: 3);
+            Color[] mags = { new(0.3f, 0.5f, 0.95f), new(0.95f, 0.95f, 1f), new(0.4f, 0.75f, 0.95f), new(0.15f, 0.25f, 0.7f) };
+            for (int i = 0; i < 10; i++)
+                Kit.Prop(stand, $"Magazine_{i}", new Vector2(46.6f + (i % 5) * 1.1f, -3.4f - (i / 5) * 0.8f), new Vector2(0.7f, 0.55f), mags[i % mags.Length]);
+            Kit.Zone(stand, "PaintZone_Newsstand", Rect.MinMaxRect(46f, -5f, 52f, -2f), PaintColor.Blue);
+            EnemyBuilder.Doctor(gameplay, "Doctor_D", new[] { new Vector2(44f, 0.5f), new Vector2(56f, 0.5f) });
+            LevelKit.Car(props, "Car_Blue", new Vector2(53f, 3.2f), new Color(0.2f, 0.35f, 0.8f));
+            ItemBuilder.Oil(items, new Vector2(45f, 3.5f));
+            ItemBuilder.Candle(items, new Vector2(55f, -3.8f));
+
+            // --- E: porta verde (projetor amarelo + facho azul) --------------------------------------
+            EnemyBuilder.CheckpointLamp(gameplay, "Checkpoint_Door", new Vector2(57f, -3.5f), false);
+            Kit.Wall(props, "Barrier_N", new Vector2(62.5f, 3.5f), new Vector2(1f, 3f), new Color(0.3f, 0.3f, 0.33f), Kit.WorldMaterial);
+            Kit.Wall(props, "Barrier_S", new Vector2(62.5f, -3.5f), new Vector2(1f, 3f), new Color(0.3f, 0.3f, 0.33f), Kit.WorldMaterial);
+            PuzzleBuilder.Door(gameplay, "Door_Green", new Vector2(62.5f, 0f), new Vector2(1f, 4f), PaintColor.Green, new Vector2(60.5f, 0f));
+            PuzzleBuilder.Projector(gameplay, "Projector_Yellow", new Vector2(58.5f, 4.2f), new Vector2(60.5f, 0f), PaintColor.Yellow, 7f, 30f);
+            LevelKit.Hint(gameplay, "Hint_Door", Rect.MinMaxRect(56f, -2f, 59f, 2f),
+                "A porta só abre com VERDE. O projetor já dá o amarelo... falta o azul da sua lanterna na gema.");
+            ItemBuilder.Fragment(items, "F3", "Um desenho", "Um retrato de nós dois, inacabado. Eu prometi terminar.", new Vector2(66f, 3.5f));
+            LevelKit.Exit(level, new Vector2(70.3f, 0f), new Vector2(1.2f, 10f), GameFlow.Level2);
 
             Kit.Save(scene, ScenePath);
             Debug.Log("[Chromophobia] Fase 1 criada em " + ScenePath);
