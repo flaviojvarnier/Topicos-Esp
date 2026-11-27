@@ -61,7 +61,7 @@ namespace Chromophobia.EditorTools
         // --- Cena base -----------------------------------------------------------------------
 
         /// <summary>Cena nova com GameManager, luz global, jogador e câmera.</summary>
-        public static (Scene scene, GameObject player) BaseScene(Vector2 playerPos, float ambient, Color ambientColor, string title = "")
+        public static (Scene scene, GameObject player) BaseScene(Vector2 playerPos, float ambient, Color ambientColor, string title = "", int music = 0)
         {
             var (prefab, input) = PlayerBuilder.Build();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -79,6 +79,7 @@ namespace Chromophobia.EditorTools
             var hud = (GameObject)PrefabUtility.InstantiatePrefab(UIBuilder.BuildHud(), scene);
             EditorUtils.SetValue(hud.GetComponent<Chromophobia.UI.HUD>(), "levelTitle", title);
             UIBuilder.EventSystem();
+            MenuBuilder.AddMusicCue(music);
             return (scene, player);
         }
 

@@ -29,7 +29,7 @@ namespace Chromophobia.EditorTools
         public static void Build()
         {
             var (scene, _) = Kit.BaseScene(new Vector2(1.5f, 0f), 0.12f, new Color(0.6f, 0.65f, 0.8f),
-                "Fase 2 — Em casa\n<size=30>Tem alguém esperando por você.</size>");
+                "Fase 2 — Em casa\n<size=30>Tem alguém esperando por você.</size>", 1);
             Kit.ColorMask(new Rect(Area.xMin - 1f, Area.yMin - 1f, Area.width + 2f, Area.height + 2f));
             Kit.CameraBounds(Rect.MinMaxRect(-3f, -7f, 33f, 7f));
 

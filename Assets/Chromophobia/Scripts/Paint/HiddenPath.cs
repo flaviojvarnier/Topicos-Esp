@@ -79,6 +79,7 @@ namespace Chromophobia.Paint
             foreach (Collider2D col in disableOnReveal) if (col) col.enabled = false;
             foreach (Collider2D col in enableOnReveal) if (col) col.enabled = true;
             ColorMaskManager.Instance?.FillRect(new Rect((Vector2)transform.position - size * 0.5f, size));
+            ColorBurst.Spawn(transform.position, revealColor.ToColor(), Mathf.Max(size.x, size.y) * 1.5f);
             GameEvents.ShowMessage("Um caminho escondido apareceu.");
             onRevealed?.Invoke();
         }

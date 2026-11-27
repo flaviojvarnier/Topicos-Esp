@@ -28,6 +28,7 @@ namespace Chromophobia.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Camera(new Color(0.98f, 0.88f, 0.62f));
             UIBuilder.EventSystem();
+            MenuBuilder.AddMusicCue(1);
 
             GameObject canvas = UIBuilder.Canvas("EndCanvas", 0);
             var end = canvas.AddComponent<EndScreen>();

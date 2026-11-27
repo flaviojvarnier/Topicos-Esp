@@ -28,6 +28,8 @@ namespace Chromophobia.EditorTools
             Level1Builder.Build();
             Level2Builder.Build();
             EndBuilder.Build();
+            MenuBuilder.Build();
+            MenuBuilder.BuildOrder();
         }
     }
 }

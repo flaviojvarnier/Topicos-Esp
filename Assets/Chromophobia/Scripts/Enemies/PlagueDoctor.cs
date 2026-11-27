@@ -2,6 +2,7 @@ using Chromophobia.Core;
 using Chromophobia.Lantern;
 using Chromophobia.Player;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace Chromophobia.Enemies
@@ -60,6 +61,10 @@ namespace Chromophobia.Enemies
         private float waitTimer, revealTimer, revealedTimer, contactTimer;
         private Vector2 start;
         private SpriteRenderer[] flipRenderers;
+        private Vector3 monsterBasePos;
+        private Light2D personGlow;
+        private float personGlowBase, popTimer;
+        private const float PopDuration = 0.8f;
         private static int wallMask;
 
         public void Configure(Vector2[] points, GameObject monsterVisual, GameObject personVisual, GameObject bubbleRoot, Text text)
@@ -78,6 +83,12 @@ namespace Chromophobia.Enemies
             start = transform.position;
             wallMask = LayerMask.GetMask("Wall");
             flipRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+            if (monster != null) monsterBasePos = monster.transform.localPosition;
+            if (person != null)
+            {
+                personGlow = person.GetComponentInChildren<Light2D>(true);
+                if (personGlow != null) personGlowBase = personGlow.intensity;
+            }
         }
 
         private void Start()
@@ -104,12 +115,16 @@ namespace Chromophobia.Enemies
 
             if (IsRevealed)
             {
+                UpdatePop(dt);
                 revealedTimer -= dt;
                 if (revealedTimer <= 0f) SetRevealed(false);
                 return;
             }
 
             UpdateReveal(dt);
+            // Enquanto o facho concentrado "queima" a ilusão, o monstro treme.
+            if (monster != null)
+                monster.transform.localPosition = monsterBasePos + (Vector3)(Random.insideUnitCircle * 0.06f * RevealProgress);
             if (!Playing || player == null || anxiety == null) return;
 
             float factor = player.IsCrouching ? crouchFactor : 1f;
@@ -171,8 +186,19 @@ namespace Chromophobia.Enemies
             if (revealTimer >= revealTime) Reveal();
         }
 
+        private void UpdatePop(float dt)
+        {
+            if (popTimer <= 0f) return;
+            popTimer -= dt;
+            float k = 1f - Mathf.Clamp01(popTimer / PopDuration);
+            // Pulso de luz quente e "pop" de escala quando a pessoa real aparece.
+            if (personGlow != null) personGlow.intensity = Mathf.Lerp(personGlowBase * 4f, personGlowBase, k);
+            if (person != null) person.transform.localScale = Vector3.one * Mathf.Lerp(1.25f, 1f, Mathf.SmoothStep(0f, 1f, k));
+        }
+
         public void Reveal()
         {
+            popTimer = PopDuration;
             revealTimer = 0f;
             revealedTimer = revealDuration;
             SetRevealed(true);
@@ -183,7 +209,7 @@ namespace Chromophobia.Enemies
         private void SetRevealed(bool revealed)
         {
             IsRevealed = revealed;
-            if (monster != null) monster.SetActive(!revealed);
+            if (monster != null) { monster.SetActive(!revealed); monster.transform.localPosition = monsterBasePos; }
             if (person != null) person.SetActive(revealed);
             if (bubble != null) bubble.SetActive(revealed);
         }

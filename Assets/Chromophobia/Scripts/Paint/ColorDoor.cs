@@ -61,7 +61,8 @@ namespace Chromophobia.Paint
                 Bounds b = door.bounds;
                 ColorMaskManager.Instance?.FillRect(new Rect(b.min - Vector3.one * 2f, b.size + Vector3.one * 4f));
             }
-            GameEvents.ShowMessage($"Amarelo e azul... verde. A porta se abriu.");
+            ColorBurst.Spawn(ReceiverPosition, required.ToColor(), 5f, 2.5f, 1.8f);
+            GameEvents.ShowMessage("Amarelo e azul... verde. A porta se abriu.");
         }
     }
 }

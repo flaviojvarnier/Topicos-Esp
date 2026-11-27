@@ -129,6 +129,7 @@ namespace Chromophobia.Paint
             IsRestored = true;
             Progress = 1f;
             ColorMaskManager.Instance?.FillRect(WorldRect);
+            ColorBurst.Spawn(transform.position, requiredColor.ToColor(), Mathf.Max(size.x, size.y) * 0.8f);
             Restored?.Invoke(this);
             onRestored?.Invoke();
         }
