@@ -1,14 +1,14 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Chromophobia.Core
 {
-    public enum GameState { Playing, Paused }
+    public enum GameState { Playing, Paused, Breakdown }
 
     /// <summary>
-    /// Estado global (jogando / pausado) e checkpoint. Um por cena.
-    /// A partir da Etapa 3: reinício no checkpoint quando a ansiedade enche.
+    /// Estado global (jogando / pausado / crise de ansiedade), checkpoint e troca de cena. Um por cena.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public class GameManager : MonoBehaviour
@@ -16,17 +16,23 @@ namespace Chromophobia.Core
         public static GameManager Instance { get; private set; }
 
         [SerializeField] private InputReader input;
+        [Tooltip("Segundos de tela escura na crise antes de voltar ao checkpoint.")]
+        [SerializeField] private float breakdownDuration = 2f;
 
         public GameState State { get; private set; } = GameState.Playing;
         public bool IsPlaying => State == GameState.Playing;
         public InputReader Input => input;
 
         public event Action<GameState> StateChanged;
+        /// <summary>Ansiedade no máximo: HUD escurece a tela.</summary>
+        public event Action BreakdownStarted;
+        /// <summary>Jogador e inimigos voltam ao checkpoint.</summary>
+        public event Action<Vector3> RespawnRequested;
+        /// <summary>Troca de cena começou: HUD escurece a tela.</summary>
+        public event Action TransitionStarted;
 
-        // --- Checkpoint (usado na Etapa 3) ---
         public Vector3 CheckpointPosition { get; private set; }
         public bool HasCheckpoint { get; private set; }
-        public event Action<Vector3> RespawnRequested;
 
         private void Awake()
         {
@@ -52,7 +58,11 @@ namespace Chromophobia.Core
             if (Instance == this) { Instance = null; Time.timeScale = 1f; }
         }
 
-        public void TogglePause() => SetState(State == GameState.Playing ? GameState.Paused : GameState.Playing);
+        public void TogglePause()
+        {
+            if (State == GameState.Breakdown) return;
+            SetState(State == GameState.Playing ? GameState.Paused : GameState.Playing);
+        }
 
         public void SetState(GameState next)
         {
@@ -68,12 +78,41 @@ namespace Chromophobia.Core
             HasCheckpoint = true;
         }
 
-        /// <summary>Volta jogador e inimigos ao último checkpoint (ou recarrega a cena).</summary>
+        /// <summary>Ansiedade no máximo: tela escura e volta ao checkpoint.</summary>
+        public void Breakdown()
+        {
+            if (State == GameState.Breakdown) return;
+            SetState(GameState.Breakdown);
+            BreakdownStarted?.Invoke();
+            StartCoroutine(BreakdownRoutine());
+        }
+
+        private IEnumerator BreakdownRoutine()
+        {
+            yield return new WaitForSecondsRealtime(breakdownDuration);
+            Respawn();
+        }
+
         public void Respawn()
         {
             SetState(GameState.Playing);
             if (HasCheckpoint) RespawnRequested?.Invoke(CheckpointPosition);
             else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        /// <summary>Escurece (via HUD) e carrega outra cena.</summary>
+        public void TransitionTo(string scene, float delay = 1.5f)
+        {
+            TransitionStarted?.Invoke();
+            StartCoroutine(TransitionRoutine(scene, delay));
+        }
+
+        private IEnumerator TransitionRoutine(string scene, float delay)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+            Time.timeScale = 1f;
+            if (Application.CanStreamedLevelBeLoaded(scene)) SceneManager.LoadScene(scene);
+            else Debug.LogWarning($"[GameManager] Cena '{scene}' não está no Build Settings.");
         }
     }
 }

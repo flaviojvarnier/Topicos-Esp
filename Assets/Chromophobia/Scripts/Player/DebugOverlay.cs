@@ -12,12 +12,14 @@ namespace Chromophobia.Player
 
         private PlayerController player;
         private LanternController lantern;
+        private PlayerAnxiety anxiety;
         private GUIStyle style;
 
         private void Awake()
         {
             player = GetComponent<PlayerController>();
             lantern = GetComponentInChildren<LanternController>();
+            anxiety = GetComponent<PlayerAnxiety>();
         }
 
         private void Update()
@@ -29,7 +31,7 @@ namespace Chromophobia.Player
         {
             if (!show) return;
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 18, normal = { textColor = Color.white } };
-            GUILayout.BeginArea(new Rect(10, 10, 380, 160), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(10, 10, 380, 190), GUI.skin.box);
             if (player != null)
                 GUILayout.Label($"Estado: {(player.IsCrouching ? "Agachado" : player.IsRunning ? "Correndo" : "Normal")}", style);
             if (lantern != null)
@@ -37,6 +39,7 @@ namespace Chromophobia.Player
                 GUILayout.Label($"Lanterna: {(lantern.IsOn ? (lantern.IsFocused ? "Concentrada" : "Aberta") : "Desligada")}", style);
                 GUILayout.Label($"Energia: {lantern.EnergyNormalized * 100f:F0}%", style);
             }
+            if (anxiety != null) GUILayout.Label($"Ansiedade: {anxiety.Normalized * 100f:F0}%{(anxiety.IsStressed ? " (!)" : "")}", style);
             if (GameManager.Instance != null) GUILayout.Label($"Jogo: {GameManager.Instance.State}", style);
             GUILayout.EndArea();
         }

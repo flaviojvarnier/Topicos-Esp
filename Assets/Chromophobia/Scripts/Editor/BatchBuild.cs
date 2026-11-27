@@ -23,6 +23,7 @@ namespace Chromophobia.EditorTools
             Debug.Log(ProjectCheck.Run());
             Stage1Builder.Build();
             Stage2Builder.Build();
+            Stage3Builder.Build();
         }
     }
 }

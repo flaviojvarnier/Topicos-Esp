@@ -74,6 +74,8 @@ namespace Chromophobia.EditorTools
             EditorUtils.Set(controller, "settings", movement);
             EditorUtils.Set(controller, "bodyVisual", body.transform);
             EditorUtils.Set(controller, "aimPivot", pivot);
+            root.AddComponent<PlayerAnxiety>();
+            root.AddComponent<PlayerRespawn>();
             root.AddComponent<DebugOverlay>();
 
             Extend?.Invoke(root, input);

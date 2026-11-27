@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 8053947144093593889}
   - component: {fileID: 7354422455745669795}
   - component: {fileID: 6274088125461666642}
+  - component: {fileID: 7039646250650705220}
+  - component: {fileID: 4613096044842535805}
   - component: {fileID: 8076893517406939663}
   m_Layer: 8
   m_Name: Player
@@ -119,6 +121,34 @@ MonoBehaviour:
   bobHeight: 0.05
   bobSpeed: 14
   aimPivot: {fileID: 8886759763373345236}
+--- !u!114 &7039646250650705220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94786879820020603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba62b276879b7343a0b7b6dfe923393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chromophobia.Runtime::Chromophobia.Player.PlayerAnxiety
+  max: 100
+  calmPerSecond: 8
+  calmDelay: 1.2
+--- !u!114 &4613096044842535805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94786879820020603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 138129ee488efef46b9ff5a6487d29b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chromophobia.Runtime::Chromophobia.Player.PlayerRespawn
+  minEnergy: 0.4
 --- !u!114 &8076893517406939663
 MonoBehaviour:
   m_ObjectHideFlags: 0
